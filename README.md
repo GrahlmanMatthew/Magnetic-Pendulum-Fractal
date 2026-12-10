@@ -5,8 +5,7 @@ A fractal visualiser that simulates a magnetic pendulum settling over one of thr
 ![CI](https://github.com/GrahlmanMatthew/Magnetic-Pendulum-Fractal/actions/workflows/ci.yml/badge.svg)
 ![GitHub release](https://img.shields.io/github/v/release/GrahlmanMatthew/Magnetic-Pendulum-Fractal)
 
-<!-- Replace with output/fractal.png once rendered -->
-> **Demo** — render it with `uv run python -m magnetic_pendulum` then drop `output/fractal.png` here.
+![Magnetic Pendulum Fractal](output/fractal.png)
 
 ## How it works
 
