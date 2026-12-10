@@ -151,7 +151,9 @@ def render_frame(
         y0 = y_max - row * (y_max - y_min) / (height - 1)
         for col in range(width):
             x0 = x_min + col * (x_max - x_min) / (width - 1)
-            m, s = simulate_pixel(x0, y0, magnets, k, c, h, dt, max_steps, settle_radius, settle_speed)
+            m, s = simulate_pixel(
+                x0, y0, magnets, k, c, h, dt, max_steps, settle_radius, settle_speed
+            )
             magnet_idx[row, col] = m
             steps[row, col] = s
 

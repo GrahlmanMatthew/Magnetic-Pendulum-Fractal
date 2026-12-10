@@ -1,7 +1,7 @@
 import numpy as np
 
+from magnetic_pendulum.config.constants import UNSETTLED_COLOR
 from magnetic_pendulum.renderer import colorize
-from magnetic_pendulum.config.constants import MAGNET_COLORS, UNSETTLED_COLOR
 
 
 class TestColorize:

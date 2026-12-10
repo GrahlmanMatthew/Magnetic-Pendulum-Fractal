@@ -1,8 +1,7 @@
 import numpy as np
-import pytest
 
 from magnetic_pendulum.config.constants import MAGNET_POSITIONS, SETTLE_RADIUS, SETTLE_SPEED
-from magnetic_pendulum.simulator import simulate_pixel, render_frame
+from magnetic_pendulum.simulator import render_frame, simulate_pixel
 
 MAGNETS = np.ascontiguousarray(MAGNET_POSITIONS)
 K, C, H, DT = 0.5, 0.2, 0.3, 0.05
@@ -10,24 +9,29 @@ K, C, H, DT = 0.5, 0.2, 0.3, 0.05
 
 class TestSimulatePixel:
     def test_returns_valid_magnet_index(self):
-        magnet_idx, steps = simulate_pixel(1.0, 0.0, MAGNETS, K, C, H, DT, 5000, SETTLE_RADIUS, SETTLE_SPEED)
+        magnet_idx, _ = simulate_pixel(
+            1.0, 0.0, MAGNETS, K, C, H, DT, 5000, SETTLE_RADIUS, SETTLE_SPEED
+        )
         assert magnet_idx in (-1, 0, 1, 2)
 
     def test_steps_within_bounds(self):
-        _, steps = simulate_pixel(0.0, 0.0, MAGNETS, K, C, H, DT, 500, SETTLE_RADIUS, SETTLE_SPEED)
+        _, steps = simulate_pixel(
+            0.0, 0.0, MAGNETS, K, C, H, DT, 500, SETTLE_RADIUS, SETTLE_SPEED
+        )
         assert 0 <= steps <= 500
 
     def test_starting_on_magnet_settles_quickly(self):
-        # Starting directly on magnet 0 (1, 0) with zero velocity should settle fast
         mx, my = MAGNETS[0]
-        magnet_idx, steps = simulate_pixel(mx, my, MAGNETS, K, C, H, DT, 5000, SETTLE_RADIUS, SETTLE_SPEED)
+        magnet_idx, steps = simulate_pixel(
+            mx, my, MAGNETS, K, C, H, DT, 5000, SETTLE_RADIUS, SETTLE_SPEED
+        )
         assert magnet_idx == 0
         assert steps < 500
 
     def test_unsettled_returns_negative_one(self):
-        # Absurdly short max_steps forces no settlement for most starting points
-        magnet_idx, steps = simulate_pixel(0.5, 0.5, MAGNETS, K, C, H, DT, 1, SETTLE_RADIUS, SETTLE_SPEED)
-        # With 1 step it almost certainly won't settle; steps should equal max_steps
+        magnet_idx, steps = simulate_pixel(
+            0.5, 0.5, MAGNETS, K, C, H, DT, 1, SETTLE_RADIUS, SETTLE_SPEED
+        )
         assert steps == 1
 
     def test_deterministic(self):
