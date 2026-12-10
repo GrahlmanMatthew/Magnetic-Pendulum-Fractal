@@ -8,7 +8,7 @@ import numpy as np
 
 from magnetic_pendulum.config import settings
 from magnetic_pendulum.config.constants import MAGNET_POSITIONS, SETTLE_RADIUS, SETTLE_SPEED
-from magnetic_pendulum.renderer import colorize, save_gif, save_png
+from magnetic_pendulum.renderer import colorize, save_png
 from magnetic_pendulum.simulator import render_frame
 
 logging.basicConfig(
@@ -20,13 +20,7 @@ logger = logging.getLogger(__name__)
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Magnetic pendulum fractal — still PNG and/or zoom GIF"
-    )
-    parser.add_argument("--animate", action="store_true", help="Render zoom animation GIF")
-    parser.add_argument(
-        "--still", action="store_true", help="Render still PNG (default if no flag)"
-    )
+    parser = argparse.ArgumentParser(description="Magnetic pendulum fractal — still PNG renderer")
     parser.add_argument(
         "-k", type=float, default=settings.K, help="Restoring force (default %(default)s)"
     )
@@ -53,55 +47,19 @@ def parse_args() -> argparse.Namespace:
         "--width",
         type=int,
         default=settings.STILL_WIDTH,
-        help="Still image width in pixels (default %(default)s)",
+        help="Image width in pixels (default %(default)s)",
     )
     parser.add_argument(
         "--img-height",
         type=int,
         default=settings.STILL_HEIGHT,
-        help="Still image height in pixels (default %(default)s)",
+        help="Image height in pixels (default %(default)s)",
     )
     parser.add_argument(
         "--extent",
         type=float,
         default=settings.WORLD_EXTENT,
-        help="World half-extent for still (default %(default)s)",
-    )
-    parser.add_argument(
-        "--frames",
-        type=int,
-        default=settings.ANIM_FRAMES,
-        help="Number of zoom frames (default %(default)s)",
-    )
-    parser.add_argument(
-        "--fps",
-        type=int,
-        default=settings.ANIM_FPS,
-        help="GIF frames per second (default %(default)s)",
-    )
-    parser.add_argument(
-        "--anim-width",
-        type=int,
-        default=settings.ANIM_WIDTH,
-        help="Animation width in pixels (default %(default)s)",
-    )
-    parser.add_argument(
-        "--anim-height",
-        type=int,
-        default=settings.ANIM_HEIGHT,
-        help="Animation height in pixels (default %(default)s)",
-    )
-    parser.add_argument(
-        "--cx",
-        type=float,
-        default=settings.ANIM_CENTER_X,
-        help="Zoom centre x (default %(default)s)",
-    )
-    parser.add_argument(
-        "--cy",
-        type=float,
-        default=settings.ANIM_CENTER_Y,
-        help="Zoom centre y (default %(default)s)",
+        help="World half-extent (default %(default)s)",
     )
     parser.add_argument(
         "--output-dir",
@@ -112,15 +70,17 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def run_still(args: argparse.Namespace) -> None:
+def main() -> None:
+    args = parse_args()
     logger.info(
-        "Rendering still %dx%d (k=%.2f c=%.2f h=%.2f)",
-        args.width,
-        args.img_height,
+        "Magnetic Pendulum Fractal (k=%.2f c=%.2f h=%.2f dt=%.3f)",
         args.k,
         args.c,
         args.h,
+        args.dt,
     )
+    logger.info("Rendering %dx%d", args.width, args.img_height)
+
     magnets = np.ascontiguousarray(MAGNET_POSITIONS)
     t0 = time.perf_counter()
     magnet_idx, steps = render_frame(
@@ -139,84 +99,12 @@ def run_still(args: argparse.Namespace) -> None:
         SETTLE_RADIUS,
         SETTLE_SPEED,
     )
-    elapsed = time.perf_counter() - t0
-    logger.info("Simulation done in %.1fs", elapsed)
+    logger.info("Simulation done in %.1fs", time.perf_counter() - t0)
 
-    rgb = colorize(magnet_idx, steps, args.max_steps, shade=True)
+    rgb = colorize(magnet_idx, steps, args.max_steps, shade=False)
     out_path = args.output_dir / "fractal.png"
     save_png(rgb, out_path)
-    logger.info("Saved still to %s", out_path)
-
-
-def run_animation(args: argparse.Namespace) -> None:
-    logger.info(
-        "Rendering animation %d frames at %dx%d (zoom centre %.3f, %.3f)",
-        args.frames,
-        args.anim_width,
-        args.anim_height,
-        args.cx,
-        args.cy,
-    )
-    magnets = np.ascontiguousarray(MAGNET_POSITIONS)
-    frames: list = []
-    initial_extent = settings.ANIM_INITIAL_EXTENT
-    zoom_factor = settings.ANIM_ZOOM_FACTOR
-    base_max_steps = args.max_steps
-
-    for f in range(args.frames):
-        half = initial_extent * (zoom_factor ** (-f))
-        frame_max_steps = int(base_max_steps * (1.0 + settings.ANIM_STEPS_SCALE * f / args.frames))
-        x_min = args.cx - half
-        x_max = args.cx + half
-        y_min = args.cy - half
-        y_max = args.cy + half
-        logger.info(
-            "Frame %d/%d  half_extent=%.4f  max_steps=%d",
-            f + 1,
-            args.frames,
-            half,
-            frame_max_steps,
-        )
-
-        magnet_idx, steps = render_frame(
-            args.anim_width,
-            args.anim_height,
-            x_min,
-            x_max,
-            y_min,
-            y_max,
-            magnets,
-            args.k,
-            args.c,
-            args.h,
-            args.dt,
-            frame_max_steps,
-            SETTLE_RADIUS,
-            SETTLE_SPEED,
-        )
-        rgb = colorize(magnet_idx, steps, frame_max_steps)
-        frames.append(rgb)
-
-    out_path = args.output_dir / "fractal_zoom.gif"
-    save_gif(frames, out_path, args.fps)
-    logger.info("Saved animation to %s", out_path)
-
-
-def main() -> None:
-    args = parse_args()
-    logger.info(
-        "Magnetic Pendulum Fractal (k=%.2f c=%.2f h=%.2f dt=%.3f)",
-        args.k,
-        args.c,
-        args.h,
-        args.dt,
-    )
-
-    render_still = args.still or not args.animate
-    if render_still:
-        run_still(args)
-    if args.animate:
-        run_animation(args)
+    logger.info("Saved to %s", out_path)
 
 
 if __name__ == "__main__":

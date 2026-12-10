@@ -57,26 +57,3 @@ def colorize(
 def save_png(rgb: np.ndarray, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgb, "RGB").save(path, optimize=True)
-
-
-def save_gif(frames: list[np.ndarray], path: Path, fps: int) -> None:
-    """Save frames as a ping-pong looping GIF."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    ping_pong = frames + frames[-2:0:-1]
-
-    pil_frames = []
-    for frame in ping_pong:
-        img = Image.fromarray(frame, "RGB")
-        # Quantise to 256 colors, no dithering, for clean band edges
-        img = img.quantize(colors=256, dither=Image.Dither.NONE)
-        pil_frames.append(img)
-
-    duration_ms = int(1000 / fps)
-    pil_frames[0].save(
-        path,
-        save_all=True,
-        append_images=pil_frames[1:],
-        loop=0,
-        duration=duration_ms,
-        optimize=True,
-    )
