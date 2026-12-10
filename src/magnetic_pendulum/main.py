@@ -165,9 +165,7 @@ def run_animation(args: argparse.Namespace) -> None:
 
     for f in range(args.frames):
         half = initial_extent * (zoom_factor ** (-f))
-        frame_max_steps = int(
-            base_max_steps * (1.0 + settings.ANIM_STEPS_SCALE * f / args.frames)
-        )
+        frame_max_steps = int(base_max_steps * (1.0 + settings.ANIM_STEPS_SCALE * f / args.frames))
         x_min = args.cx - half
         x_max = args.cx + half
         y_min = args.cy - half

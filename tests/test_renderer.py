@@ -7,10 +7,7 @@ from magnetic_pendulum.renderer import colorize
 class TestColorize:
     def _make_arrays(self, h=4, w=4):
         magnet_idx = np.array(
-            [[0, 1, 2, -1],
-             [0, 0, 1,  2],
-             [2, 1, 0, -1],
-             [-1, 2, 1, 0]],
+            [[0, 1, 2, -1], [0, 0, 1, 2], [2, 1, 0, -1], [-1, 2, 1, 0]],
             dtype=np.int8,
         )
         steps = np.full((h, w), 100, dtype=np.int32)

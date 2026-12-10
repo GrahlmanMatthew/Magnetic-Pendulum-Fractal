@@ -16,7 +16,7 @@ SETTLE_SPEED: float = 0.1
 # RBY palette: (R, G, B) uint8
 MAGNET_COLORS: np.ndarray = np.array(
     [
-        [192, 57, 43],   # deep crimson — magnet 0
+        [192, 57, 43],  # deep crimson — magnet 0
         [41, 128, 185],  # royal blue   — magnet 1
         [241, 196, 15],  # amber yellow — magnet 2
     ],
